@@ -29,11 +29,12 @@ Marc sets these in the Cloudflare dashboard (Workers, onewalton, Settings, Varia
 
 - `RESEND_API_KEY`: bearer token for `https://api.resend.com/emails`
 - `CONTACT_TO`: inbox that receives contact form messages
-- `CONTACT_FROM`: From address on those messages
 
-The form sets `reply_to` to the address the visitor typed. The page never shows an email address.
+`CONTACT_FROM` is not a secret. It is a plain var in `wrangler.jsonc`, set to Resend's shared sender `onboarding@resend.dev`. That address only delivers to the Resend account owner's email, so `CONTACT_TO` must be Marc's Resend signup email. To use a custom sender later, verify a domain in Resend and change the var.
 
-If any of the three are missing, `POST /api/contact` logs a structured error and returns HTTP 500 with a JSON message naming the missing settings.
+The Worker reads `env.CONTACT_FROM` for the From address. The form sets `reply_to` to the address the visitor typed. The page never shows an email address.
+
+If `RESEND_API_KEY` or `CONTACT_TO` is missing, `POST /api/contact` logs a structured error and returns HTTP 500 with a JSON message naming the missing settings.
 
 ## Crons
 
@@ -47,7 +48,7 @@ Do not deploy from a laptop for routine updates. `wrangler deploy --dry-run` onl
 
 ## Gotchas
 
-The Resend sender domain must be verified for `CONTACT_FROM`. If it is not, Resend rejects the message and the form shows an error.
+`onboarding@resend.dev` only delivers to the Resend account owner's email, so `CONTACT_TO` must be Marc's Resend signup email. To use a custom sender later, verify a domain in Resend and change the `CONTACT_FROM` var.
 
 The www redirect only happens inside the Worker. Asset-first routing would skip it, which is why `run_worker_first` is on.
 

@@ -15,11 +15,15 @@
       "head_sampling_rate": 1
     }
   },
-  // Secrets live in the Cloudflare dashboard, not in this file:
-  // RESEND_API_KEY, CONTACT_TO, CONTACT_FROM.
-  // They are not listed under secrets.required so the first Workers Builds
-  // deploy can succeed before those values exist. POST /api/contact returns
-  // a clear 500 until Marc adds them.
+  // Dashboard secrets (not in this file): RESEND_API_KEY, CONTACT_TO.
+  // They are not listed under secrets.required so a deploy can succeed
+  // before those values exist. POST /api/contact returns a clear 500
+  // until Marc adds them.
+  // onboarding@resend.dev only delivers to the Resend account owner's email,
+  // so CONTACT_TO must be Marc's Resend signup email.
+  "vars": {
+    "CONTACT_FROM": "onboarding@resend.dev"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

@@ -5,16 +5,15 @@
  * POST /api/contact -> Resend
  * everything else -> static assets in public/
  *
- * RESEND_API_KEY, CONTACT_TO, and CONTACT_FROM are dashboard secrets.
- * They are not in wrangler.jsonc, so they are added to the generated Env
- * here. Run `wrangler types` after binding changes. Do not copy ASSETS
- * into a handwritten Env.
+ * RESEND_API_KEY and CONTACT_TO are dashboard secrets, so they are added
+ * to the generated Env here. CONTACT_FROM is a plain var in wrangler.jsonc.
+ * Run `wrangler types` after binding changes. Do not copy ASSETS or
+ * CONTACT_FROM into a handwritten Env.
  */
 
 type ContactEnv = Env & {
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
-  CONTACT_FROM?: string;
 };
 
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -160,11 +159,10 @@ async function handleContact(request: Request, env: ContactEnv): Promise<Respons
 
   const apiKey = secret(env.RESEND_API_KEY);
   const to = secret(env.CONTACT_TO);
-  const from = secret(env.CONTACT_FROM);
+  const from = env.CONTACT_FROM.trim();
   const missing: string[] = [];
   if (!apiKey) missing.push("RESEND_API_KEY");
   if (!to) missing.push("CONTACT_TO");
-  if (!from) missing.push("CONTACT_FROM");
   if (missing.length > 0) {
     console.error(JSON.stringify({ event: "contact_missing_secrets", missing }));
     return json(
@@ -174,6 +172,10 @@ async function handleContact(request: Request, env: ContactEnv): Promise<Respons
       },
       500,
     );
+  }
+  if (!from) {
+    console.error(JSON.stringify({ event: "contact_missing_from" }));
+    return json({ ok: false, error: "Contact email is not configured." }, 500);
   }
 
   const text = [
