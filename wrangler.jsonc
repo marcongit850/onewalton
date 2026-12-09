@@ -1,0 +1,35 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "onewalton",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    }
+  },
+  // Secrets live in the Cloudflare dashboard, not in this file:
+  // RESEND_API_KEY, CONTACT_TO, CONTACT_FROM.
+  // They are not listed under secrets.required so the first Workers Builds
+  // deploy can succeed before those values exist. POST /api/contact returns
+  // a clear 500 until Marc adds them.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // The Worker has to run before assets so www.onewalton.com can 301
+    // to the apex. With the default asset-first routing, the homepage
+    // would be served on www and this script would never see it.
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "onewalton.com", "custom_domain": true },
+    { "pattern": "www.onewalton.com", "custom_domain": true }
+  ]
+}
