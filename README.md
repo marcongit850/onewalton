@@ -21,4 +21,4 @@ npx wrangler dev --infer-origin-from-routes=false
 
 Then request `http://127.0.0.1:8787/` with `Host: www.onewalton.com`. You should get a 301 to `https://onewalton.com/`.
 
-Production deploys from `main` with Workers Builds (`npx wrangler deploy`). Set `RESEND_API_KEY`, `CONTACT_TO`, and `CONTACT_FROM` in the Cloudflare dashboard. Do not put them in the repo.
+Production deploys from `main` with Workers Builds (`npx wrangler deploy`). Set `RESEND_API_KEY` and `CONTACT_TO` in the Cloudflare dashboard. Do not put those in the repo. `CONTACT_FROM` is the plain var `onboarding@resend.dev` in `wrangler.jsonc`.
